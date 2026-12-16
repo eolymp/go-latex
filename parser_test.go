@@ -303,6 +303,16 @@ func TestParser(t *testing.T) {
 			),
 		},
 		{
+			name:  "credits",
+			input: "\\begin{credits}[license=CC-BY-4.0]\n\\item author: \\user{olena}\n\\item Ivan Petrenko\n\\end{credits}",
+			output: doc(
+				elementp("credits", map[string]string{"options": "license=CC-BY-4.0"},
+					element("\\item", par(text("author: "), elementp("\\user", map[string]string{"nickname": "olena"}), text("\n"))),
+					element("\\item", par(text("Ivan Petrenko\n"))),
+				),
+			),
+		},
+		{
 			name:  "cf23",
 			input: "Some C++ source code (auto-detecting and highlighting):\n\\begin{lstlisting}\n#include <iostream>\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    std::cout << a + b << std::endl;\n}\n\\end{lstlisting}",
 			output: doc(

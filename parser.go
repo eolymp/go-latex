@@ -296,7 +296,7 @@ func (p *Parser) environment(e EnvironmentStart) (*Node, bool, error) {
 	switch e.Name {
 	case "center", "example", "figure":
 		return p.division(e)
-	case "itemize", "enumerate":
+	case "itemize", "enumerate", "credits":
 		return p.list(e)
 	case "tabs":
 		return p.tabs(e)
@@ -580,6 +580,17 @@ func (p *Parser) division(e EnvironmentStart) (*Node, bool, error) {
 
 // list reads an environment with multiple items defined by \\item command
 func (p *Parser) list(e EnvironmentStart) (*Node, bool, error) {
+	var params map[string]string
+
+	opt, _, err := p.optionVerbatim()
+	if err != nil {
+		return nil, false, err
+	}
+
+	if opt != "" {
+		params = map[string]string{"options": opt}
+	}
+
 	var items []*Node
 	itimized := false
 
@@ -616,7 +627,7 @@ func (p *Parser) list(e EnvironmentStart) (*Node, bool, error) {
 		}
 	}
 
-	return &Node{Kind: ElementKind, Data: e.Name, Children: items}, false, nil
+	return &Node{Kind: ElementKind, Data: e.Name, Children: items, Parameters: params}, false, nil
 }
 
 // tabs reads an environment with multiple items defined by \\item command
